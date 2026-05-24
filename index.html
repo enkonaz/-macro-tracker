@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Macro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #181818;
+  --border: #222;
+  --border2: #2e2e2e;
+  --text: #f5f5f5;
+  --dim: #888;
+  --faint: #444;
+  --lime: #c8ff00;
+  --lime2: #a0cc00;
+  --blue: #4da8ff;
+  --orange: #ff8c42;
+  --red: #ff4d4d;
+  --green: #4dff91;
+  --protein-color: #4da8ff;
+  --carb-color: #c8ff00;
+  --fat-color: #ff8c42;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+  --r: 14px;
+  --r2: 10px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  padding-bottom: calc(72px + var(--safe-bottom));
+  overscroll-behavior: none;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.brand { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.brand span { color: var(--lime); }
+.topbar-date { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+/* CONTAINER */
+.page { display: none; animation: fadeUp 0.2s ease; }
+.page.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.wrap { padding: 20px; max-width: 600px; margin: 0 auto; }
+
+/* SECTION LABEL */
+.slabel {
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--faint); margin: 24px 0 10px; font-weight: 600;
+}
+
+/* HERO KALORI KARTI */
+.kcal-hero {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.kcal-hero::after {
+  content: '';
+  position: absolute; top: -60px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(200,255,0,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.kcal-main { display: flex; align-items: baseline; gap: 10px; margin-bottom: 2px; }
+.kcal-big {
+  font-size: 64px; font-weight: 800; line-height: 1;
+  letter-spacing: -0.04em; color: var(--text);
+}
+.kcal-of { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+.kcal-sub { font-size: 11px; color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; }
+
+.macro-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.macro-item {}
+.macro-item-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.macro-item-val { font-family: var(--mono); font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.macro-item-val small { font-size: 11px; font-weight: 400; color: var(--dim); }
+.mbar { height: 3px; background: var(--border2); border-radius: 2px; overflow: hidden; }
+.mbar-fill { height: 100%; border-radius: 2px; transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* MEAL CARD */
+.meal-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.meal-card:hover { border-color: var(--border2); background: var(--bg3); }
+.meal-card-left { flex: 1; }
+.meal-card-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.meal-card-items { font-size: 12px; color: var(--dim); line-height: 1.4; }
+.meal-card-macros { display: flex; gap: 10px; margin-top: 6px; }
+.meal-card-macros span { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+.meal-card-kcal { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--lime); white-space: nowrap; margin-left: 12px; }
+
+.meal-empty {
+  border: 1px dashed var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  text-align: center;
+  color: var(--faint);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+/* ADD BTN */
+.btn-add {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px;
+  background: var(--lime); color: #0a0a0a;
+  border: none; border-radius: var(--r2);
+  font-family: var(--sans); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+  letter-spacing: 0.01em;
+}
+.btn-add:hover { background: var(--lime2); transform: translateY(-1px); }
+.btn-sec {
+  background: var(--bg2); color: var(--text);
+  border: 1px solid var(--border2);
+}
+.btn-sec:hover { background: var(--bg3); transform: none; border-color: var(--dim); }
+.btn-danger { background: transparent; color: var(--red); border: 1px solid var(--border2); }
+.btn-danger:hover { background: rgba(255,77,77,0.08); transform: none; }
+
+/* BOTTOM NAV */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(10,10,10,0.95);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  display: flex;
+  padding: 8px 0 calc(8px + var(--safe-bottom));
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1; background: transparent; border: none;
+  color: var(--faint); padding: 8px 4px;
+  cursor: pointer; font-family: var(--sans);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  transition: color 0.15s;
+}
+.nav-btn.active { color: var(--lime); }
+.nav-btn svg { width: 22px; height: 22px; stroke-width: 1.8; }
+.nav-label { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+
+/* MODAL */
+.modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border-top: 1px solid var(--border2);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%; max-width: 600px;
+  max-height: 90vh; overflow-y: auto;
+  animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@media(min-width: 600px) {
+  .modal-bg { align-items: center; padding: 20px; }
+  .modal { border-radius: 16px; border: 1px solid var(--border2); max-height: 85vh; }
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border2); border-radius: 2px;
+  margin: 0 auto 16px; display: none;
+}
+@media(max-width: 600px) { .modal-handle { display: block; } }
+.modal-hdr {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+.modal-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.modal-close {
+  background: var(--bg3); border: none; color: var(--dim);
+  width: 30px; height: 30px; border-radius: 50%;
+  font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* TABS */
+.tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 18px; }
+.tab-btn { flex: 1; padding: 8px; border: none; background: transparent; color: var(--dim); border-radius: 7px; font-family: var(--sans); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.tab-btn.active { background: var(--bg2); color: var(--text); }
+
+/* FORM */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); margin-bottom: 6px; font-weight: 600; }
+.field input, .field select, .field textarea {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--border2); color: var(--text);
+  padding: 10px 12px; border-radius: 8px;
+  font-family: var(--sans); font-size: 14px;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--lime); }
+.field select option { background: var(--bg2); }
+
+/* ING ROW */
+.ing-row { display: grid; grid-template-columns: 1fr 90px 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.ing-row select, .ing-row input { padding: 8px 10px; font-size: 13px; background: var(--bg); border: 1px solid var(--border2); color: var(--text); border-radius: 8px; font-family: var(--sans); }
+.ing-row input:focus, .ing-row select:focus { outline: none; border-color: var(--lime); }
+.ing-del { background: transparent; border: 1px solid var(--border2); color: var(--red); border-radius: 8px; width: 36px; height: 36px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* PREVIEW BOX */
+.preview {
+  background: var(--bg); border-radius: 10px;
+  padding: 12px 14px; margin: 14px 0;
+  display: flex; gap: 14px;
+  font-family: var(--mono); font-size: 12px;
+}
+.preview span:first-child { color: var(--lime); font-weight: 600; }
+
+/* RECIPE CARD */
+.recipe-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px;
+  margin-bottom: 8px; cursor: pointer;
+  transition: all 0.15s;
+}
+.recipe-card:hover { border-color: var(--lime); }
+.recipe-name { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.recipe-macros { display: flex; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+/* ING CARD */
+.ing-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+  margin-bottom: 6px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: border-color 0.15s;
+}
+.ing-card:hover { border-color: var(--border2); }
+.ing-card-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.ing-card-meta { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+
+/* SPORT */
+.sport-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.sport-day-btn {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px; cursor: pointer;
+  transition: all 0.15s; text-align: left; font-family: var(--sans);
+}
+.sport-day-btn:hover { border-color: var(--border2); }
+.sport-day-btn.active { border-color: var(--lime); background: rgba(200,255,0,0.05); }
+.sport-day-btn-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.sport-day-btn-sub { font-size: 11px; color: var(--dim); }
+
+.ex-table { width: 100%; }
+.ex-thead { display: grid; grid-template-columns: 1fr 65px 75px 36px; gap: 8px; padding: 6px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.ex-thead span { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); text-align: center; }
+.ex-thead span:first-child { text-align: left; }
+.ex-row-s { display: grid; grid-template-columns: 1fr 65px 75px 36px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ex-row-s:last-child { border-bottom: none; }
+.ex-row-s-name { font-size: 13px; font-weight: 600; }
+.ex-row-s-muscle { font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.ex-row-s-sets { font-family: var(--mono); font-size: 11px; color: var(--dim); text-align: center; }
+.ex-kg-in { width: 100%; background: var(--bg); border: 1px solid var(--border2); color: var(--text); padding: 6px 8px; border-radius: 6px; font-family: var(--mono); font-size: 12px; text-align: center; }
+.ex-kg-in:focus { outline: none; border-color: var(--lime); }
+.ex-check {
+  width: 28px; height: 28px; border: 1px solid var(--border2);
+  border-radius: 7px; background: transparent; color: var(--faint);
+  cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto; transition: all 0.15s;
+}
+.ex-check.done { background: var(--lime); color: #0a0a0a; border-color: var(--lime); }
+
+.prog-bar-w { margin-top: 12px; }
+.prog-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.prog-bar-f { height: 100%; background: var(--lime); border-radius: 2px; transition: width 0.4s ease; }
+.prog-text { font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 4px; text-align: right; }
+
+/* HISTORY */
+.hist-row {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px;
+  margin-bottom: 6px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: border-color 0.15s;
+}
+.hist-row:hover { border-color: var(--border2); }
+.hist-date { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.hist-macros { font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+/* PROFILE */
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; margin-bottom: 8px; }
+.stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); margin-bottom: 4px; font-weight: 600; }
+.stat-val { font-family: var(--mono); font-size: 24px; font-weight: 600; }
+
+/* SEARCH */
+.search-w { position: relative; margin-bottom: 14px; }
+.search-w input { padding-left: 36px; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; pointer-events: none; }
+
+/* WORKOUT HISTORY */
+.wh-row { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 6px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.wh-row:hover { border-color: var(--border2); }
+
+.empty { text-align: center; padding: 40px 20px; color: var(--faint); }
+.empty-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+
+.flex-row { display: flex; gap: 8px; }
+.flex-row .field { flex: 1; margin-bottom: 0; }
+
+/* WEIGHT HISTORY */
+.wt-row { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.wt-val { font-family: var(--mono); font-size: 16px; font-weight: 600; }
+.wt-date { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.wt-del { background: transparent; border: none; color: var(--faint); cursor: pointer; font-size: 18px; padding: 4px; }
+.wt-del:hover { color: var(--red); }
+
+.chip { display: inline-block; padding: 3px 8px; background: var(--bg); border: 1px solid var(--border2); border-radius: 6px; font-size: 10px; font-family: var(--mono); color: var(--dim); margin: 2px; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">mac<span>ro</span></div>
+  <div class="topbar-date" id="topDate"></div>
+</div>
+
+<!-- PAGES -->
+<div class="page active" id="pg-today">
+  <div class="wrap">
+    <div class="kcal-hero">
+      <div class="kcal-main">
+        <div class="kcal-big" id="kcalNum">0</div>
+        <div class="kcal-of">/ <span id="kcalTarget">3100</span> kcal</div>
+      </div>
+      <div class="kcal-sub">Bugün toplam</div>
+      <div class="macro-row">
+        <div class="macro-item">
+          <div class="macro-item-label" style="color:var(--protein-color)">Protein</div>
+          <div class="macro-item-val" style="color:var(--protein-color)"><span id="pNum">0</span>g <small>/ <span id="pTgt">170</span></small></div>
+          <div class="mbar"><div class="mbar-fill" id="pBar" style="background:var(--protein-color);width:0%"></div></div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-item-label" style="color:var(--carb-color)">Karb</div>
+          <div class="macro-item-val" style="color:var(--carb-color)"><span id="cNum">0</span>g <small>/ <span id="cTgt">400</span></small></div>
+          <div class="mbar"><div class="mbar-fill" id="cBar" style="background:var(--carb-color);width:0%"></div></div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-item-label" style="color:var(--fat-color)">Yağ</div>
+          <div class="macro-item-val" style="color:var(--fat-color)"><span id="fNum">0</span>g <small>/ <span id="fTgt">80</span></small></div>
+          <div class="mbar"><div class="mbar-fill" id="fBar" style="background:var(--fat-color);width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slabel">Öğünler</div>
+    <div id="mealList"></div>
+    <button class="btn-add" onclick="openAddMeal()" style="margin-top:8px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:18px;height:18px"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      Öğün Ekle
+    </button>
+  </div>
+</div>
+
+<div class="page" id="pg-sport">
+  <div class="wrap">
+    <div class="slabel">Program Seç</div>
+    <div class="sport-selector">
+      <button class="sport-day-btn active" id="sportBtnA" onclick="selectDay('A',this)">
+        <div class="sport-day-btn-title">Gün A</div>
+        <div class="sport-day-btn-sub">Squat · Göğüs · Sırt</div>
+      </button>
+      <button class="sport-day-btn" id="sportBtnB" onclick="selectDay('B',this)">
+        <div class="sport-day-btn-title">Gün B</div>
+        <div class="sport-day-btn-sub">Leg Press · Omuz · Sırt</div>
+      </button>
+      <button class="sport-day-btn" id="sportBtnEA" onclick="selectDay('EA',this)">
+        <div class="sport-day-btn-title">Ev A</div>
+        <div class="sport-day-btn-sub">Dumbbell Full Body</div>
+      </button>
+      <button class="sport-day-btn" id="sportBtnEB" onclick="selectDay('EB',this)">
+        <div class="sport-day-btn-title">Ev B</div>
+        <div class="sport-day-btn-sub">Dumbbell Full Body</div>
+      </button>
+    </div>
+
+    <div class="slabel">Egzersizler</div>
+    <div class="stat-card" style="padding:16px">
+      <div class="ex-thead">
+        <span>Egzersiz</span><span>Set</span><span>Ağırlık</span><span>✓</span>
+      </div>
+      <div id="exList"></div>
+      <div class="prog-bar-w">
+        <div class="prog-bar"><div class="prog-bar-f" id="progFill" style="width:0%"></div></div>
+        <div class="prog-text" id="progText">0 / 0</div>
+      </div>
+    </div>
+
+    <button class="btn-add" onclick="saveWorkout()" style="margin-top:4px">Antrenmanı Kaydet</button>
+
+    <div class="slabel">Geçmiş Antrenmanlar</div>
+    <div id="workoutHist"></div>
+  </div>
+</div>
+
+<div class="page" id="pg-recipes">
+  <div class="wrap">
+    <div class="search-w">
+      <span class="search-icon">⌕</span>
+      <div class="field" style="margin:0"><input class="search-w" id="recipeSearch" placeholder="Tarif ara..." oninput="renderRecipes()" style="padding-left:36px"></div>
+    </div>
+    <div id="recipeList"></div>
+    <button class="btn-add btn-sec" onclick="openNewRecipe()" style="margin-top:12px">+ Yeni Tarif</button>
+  </div>
+</div>
+
+<div class="page" id="pg-ingredients">
+  <div class="wrap">
+    <div class="search-w">
+      <span class="search-icon">⌕</span>
+      <div class="field" style="margin:0"><input id="ingSearch" placeholder="Malzeme ara..." oninput="renderIngredients()" style="padding-left:36px; width:100%; background:var(--bg); border:1px solid var(--border2); color:var(--text); padding-top:10px; padding-bottom:10px; border-radius:8px; font-family:var(--sans); font-size:14px;"></div>
+    </div>
+    <div id="ingredientList"></div>
+    <button class="btn-add btn-sec" onclick="openNewIng()" style="margin-top:12px">+ Yeni Malzeme</button>
+  </div>
+</div>
+
+<div class="page" id="pg-history">
+  <div class="wrap">
+    <div class="slabel">Geçmiş Günler</div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<div class="page" id="pg-profile">
+  <div class="wrap">
+    <div class="slabel">Vücut Bilgileri</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px">
+      <div class="stat-card">
+        <div class="stat-label">Boy</div>
+        <div class="stat-val">185 cm</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Yaş</div>
+        <div class="stat-val">26</div>
+      </div>
+    </div>
+
+    <div class="slabel">Kilo Ekle</div>
+    <div class="flex-row" style="margin-bottom:14px">
+      <div class="field"><input type="number" step="0.1" id="wtInput" placeholder="kg (örn: 82.5)"></div>
+      <button class="btn-add" style="width:auto; padding:10px 20px" onclick="addWeight()">Ekle</button>
+    </div>
+    <div id="wtList"></div>
+
+    <div class="slabel">Yağ Oranı Ekle</div>
+    <div class="flex-row" style="margin-bottom:14px">
+      <div class="field"><input type="number" step="0.1" id="bfInput" placeholder="% (örn: 15.3)"></div>
+      <button class="btn-add" style="width:auto; padding:10px 20px" onclick="addBodyfat()">Ekle</button>
+    </div>
+    <div id="bfList"></div>
+
+    <div class="slabel">Makro Hedefleri</div>
+    <div class="field"><label>Kalori</label><input type="number" id="tKcal"></div>
+    <div class="field"><label>Protein (g)</label><input type="number" id="tP"></div>
+    <div class="field"><label>Karbonhidrat (g)</label><input type="number" id="tC"></div>
+    <div class="field"><label>Yağ (g)</label><input type="number" id="tF"></div>
+    <button class="btn-add" onclick="saveTargets()" style="margin-bottom:20px">Hedefleri Kaydet</button>
+
+    <div class="slabel">Veri</div>
+    <button class="btn-add btn-sec" style="margin-bottom:8px" onclick="exportData()">Verileri Dışa Aktar (JSON)</button>
+    <button class="btn-add btn-sec" style="margin-bottom:8px" onclick="document.getElementById('importFile').click()">Verileri İçe Aktar</button>
+    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+    <button class="btn-add btn-danger" onclick="resetData()">Tüm Verileri Sıfırla</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-today" onclick="goPage('today',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    <span class="nav-label">Bugün</span>
+  </button>
+  <button class="nav-btn" id="nav-sport" onclick="goPage('sport',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 4h2l2 5-2 3 4 8M18 4h-2l-2 5 2 3-4 8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="nav-label">Spor</span>
+  </button>
+  <button class="nav-btn" id="nav-recipes" onclick="goPage('recipes',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round"/></svg>
+    <span class="nav-label">Tarifler</span>
+  </button>
+  <button class="nav-btn" id="nav-ingredients" onclick="goPage('ingredients',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" stroke-linecap="round"/></svg>
+    <span class="nav-label">Malzeme</span>
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="goPage('history',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round"/></svg>
+    <span class="nav-label">Geçmiş</span>
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="goPage('profile',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke-linecap="round"/></svg>
+    <span class="nav-label">Profil</span>
+  </button>
+</nav>
+
+<!-- ADD MEAL MODAL -->
+<div class="modal-bg" id="modalMeal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title">Öğün Ekle</div>
+      <button class="modal-close" onclick="closeModal('modalMeal')">×</button>
+    </div>
+    <div class="field">
+      <label>Öğün</label>
+      <select id="mType">
+        <option value="kahvaltı">Kahvaltı</option>
+        <option value="öğlen">Öğlen</option>
+        <option value="akşam">Akşam</option>
+        <option value="ara">Ara Öğün</option>
+      </select>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchMealTab('ing',this)">Malzemelerden</button>
+      <button class="tab-btn" onclick="switchMealTab('rec',this)">Tariften</button>
+    </div>
+
+    <div id="tabIng">
+      <div class="field"><label>Öğün Adı (opsiyonel)</label><input id="mName" placeholder="Örn: Yulaf kasesi"></div>
+      <div class="slabel" style="margin-top:0">Malzemeler</div>
+      <div id="ingRows"></div>
+      <button class="btn-add btn-sec" style="margin-bottom:14px" onclick="addIngRow()">+ Malzeme Ekle</button>
+      <div class="preview">
+        <span id="prevKcal">0</span> kcal
+        <span style="color:var(--protein-color)"><span id="prevP">0</span>g P</span>
+        <span style="color:var(--carb-color)"><span id="prevC">0</span>g K</span>
+        <span style="color:var(--fat-color)"><span id="prevF">0</span>g Y</span>
+      </div>
+      <button class="btn-add" onclick="saveMealFromIngs()">Kaydet</button>
+    </div>
+
+    <div id="tabRec" style="display:none">
+      <div class="field"><label>Tarif</label><select id="recSel" onchange="updateRecPreview()"></select></div>
+      <div class="field"><label>Porsiyon</label><input type="number" step="0.25" min="0.25" value="1" id="recPort" oninput="updateRecPreview()"></div>
+      <div class="preview">
+        <span id="recKcal">0</span> kcal
+        <span style="color:var(--protein-color)"><span id="recP">0</span>g P</span>
+        <span style="color:var(--carb-color)"><span id="recC">0</span>g K</span>
+        <span style="color:var(--fat-color)"><span id="recF">0</span>g Y</span>
+      </div>
+      <button class="btn-add" onclick="saveMealFromRec()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW RECIPE MODAL -->
+<div class="modal-bg" id="modalRec">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title">Yeni Tarif</div>
+      <button class="modal-close" onclick="closeModal('modalRec')">×</button>
+    </div>
+    <div class="field"><label>Tarif Adı</label><input id="newRecName" placeholder="Örn: Protein pancake"></div>
+    <div class="field"><label>Porsiyon Sayısı</label><input type="number" min="1" value="1" id="newRecPort"></div>
+    <div class="slabel" style="margin-top:0">Malzemeler</div>
+    <div id="newRecIngRows"></div>
+    <button class="btn-add btn-sec" style="margin-bottom:14px" onclick="addNewRecIng()">+ Malzeme Ekle</button>
+    <button class="btn-add" onclick="saveNewRecipe()">Tarifi Kaydet</button>
+  </div>
+</div>
+
+<!-- NEW INGREDIENT MODAL -->
+<div class="modal-bg" id="modalIng">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title">Yeni Malzeme</div>
+      <button class="modal-close" onclick="closeModal('modalIng')">×</button>
+    </div>
+    <div class="field"><label>Adı</label><input id="niName" placeholder="Örn: Sütaş Light Peynir"></div>
+    <div class="field"><label>Birim</label>
+      <select id="niUnit">
+        <option value="100g">100g başına</option>
+        <option value="100ml">100ml başına</option>
+        <option value="adet">Adet başına</option>
+      </select>
+    </div>
+    <div class="flex-row">
+      <div class="field"><label>Kalori</label><input type="number" step="0.1" id="niKcal"></div>
+      <div class="field"><label>Protein (g)</label><input type="number" step="0.1" id="niP"></div>
+    </div>
+    <div class="flex-row">
+      <div class="field"><label>Karb (g)</label><input type="number" step="0.1" id="niC"></div>
+      <div class="field"><label>Yağ (g)</label><input type="number" step="0.1" id="niF"></div>
+    </div>
+    <button class="btn-add" onclick="saveNewIng()">Kaydet</button>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="modalDetail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title" id="detailTitle">Detay</div>
+      <button class="modal-close" onclick="closeModal('modalDetail')">×</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const SK = 'macro_v2';
+
+const INGS_DEFAULT = [
+  {id:1,name:'Eti Lifafif yulaf ezmesi',unit:'100g',kcal:367,p:15,c:55,f:7.2},
+  {id:2,name:'Balparmak Balkovan bal',unit:'100g',kcal:304,p:0.3,c:82.3,f:0},
+  {id:3,name:'Sütaş süzme yoğurt',unit:'100g',kcal:97,p:8,c:3.9,f:5.5},
+  {id:4,name:'İçim Labne',unit:'100g',kcal:189,p:4.5,c:4.5,f:17},
+  {id:5,name:'Muratbey Lor peyniri',unit:'100g',kcal:115,p:11,c:0.9,f:7.5},
+  {id:6,name:'Sütaş tam yağlı süt',unit:'100ml',kcal:53,p:3,c:4.6,f:2.5},
+  {id:7,name:'Eti Burçak sütlü çikolatalı',unit:'100g',kcal:506,p:8.1,c:56,f:27},
+  {id:8,name:'Çizviz',unit:'100g',kcal:505,p:8,c:55,f:28},
+  {id:9,name:'Proteinocean Cream of Rice Kakaolu',unit:'adet',kcal:174,p:4.6,c:37.9,f:0.4},
+  {id:10,name:'Proteinocean Whey Protein',unit:'adet',kcal:86,p:18.8,c:1.5,f:0.3},
+  {id:11,name:'Sütaş Light Peynir',unit:'100g',kcal:137,p:16,c:2.5,f:7},
+  {id:12,name:'Tam buğday ekmek',unit:'100g',kcal:223,p:11.8,c:39.2,f:0.3},
+  {id:13,name:'Ton balığı',unit:'100g',kcal:193,p:22.5,c:0.3,f:10.8},
+  {id:14,name:'Yumurta',unit:'adet',kcal:70,p:6,c:0.5,f:5},
+  {id:15,name:'Tavuk göğsü (çiğ)',unit:'100g',kcal:110,p:22,c:0,f:2},
+  {id:16,name:'Pirinç pilavı (pişmiş)',unit:'100g',kcal:130,p:2.4,c:28,f:0.3},
+  {id:17,name:'Makarna (pişmiş)',unit:'100g',kcal:138,p:4.5,c:28,f:0.7},
+  {id:18,name:'Bulgur (pişmiş)',unit:'100g',kcal:83,p:3,c:18,f:0.2},
+  {id:19,name:'Muz',unit:'adet',kcal:105,p:1.3,c:27,f:0.4},
+  {id:20,name:'Elma',unit:'adet',kcal:80,p:0.4,c:21,f:0.3},
+  {id:21,name:'Domates',unit:'100g',kcal:18,p:0.9,c:3.9,f:0.2},
+  {id:22,name:'Salatalık',unit:'100g',kcal:15,p:0.7,c:3.6,f:0.1},
+  {id:23,name:'Kapya biber',unit:'100g',kcal:26,p:1,c:6,f:0.2},
+  {id:24,name:'Kabak',unit:'100g',kcal:17,p:1.2,c:3.1,f:0.3},
+  {id:25,name:'Soğan',unit:'100g',kcal:40,p:1.1,c:9.3,f:0.1},
+  {id:26,name:'Havuç',unit:'100g',kcal:41,p:0.9,c:9.6,f:0.2},
+  {id:27,name:'Kıvırcık marul',unit:'100g',kcal:14,p:1.4,c:2.9,f:0.2},
+  {id:28,name:'Kara lahana',unit:'100g',kcal:35,p:2.9,c:6.7,f:0.5},
+  {id:29,name:'Zeytinyağı',unit:'100ml',kcal:884,p:0,c:0,f:100},
+  {id:30,name:'Zeytin',unit:'100g',kcal:115,p:0.8,c:6.3,f:10.7},
+  {id:31,name:'Badem',unit:'100g',kcal:579,p:21,c:22,f:50},
+  {id:32,name:'Ceviz',unit:'100g',kcal:654,p:15,c:14,f:65},
+  {id:33,name:'Frambuaz',unit:'100g',kcal:52,p:1.2,c:12,f:0.7},
+  {id:34,name:'Böğürtlen',unit:'100g',kcal:43,p:1.4,c:10,f:0.5},
+  {id:35,name:'Fıstık ezmesi',unit:'100g',kcal:640,p:23.5,c:13,f:54},
+  {id:36,name:'Kakao (sade)',unit:'100g',kcal:228,p:19.6,c:57.9,f:13.7},
+  {id:37,name:'Chia tohumu',unit:'100g',kcal:445,p:20.8,c:3.6,f:31.2},
+  {id:38,name:'Bal',unit:'100g',kcal:304,p:0.3,c:82.3,f:0},
+  {id:39,name:'Lor peyniri (Muratbey)',unit:'100g',kcal:115,p:11,c:0.9,f:7.5},
+  {id:40,name:'Eti Form buğday patlağı',unit:'100g',kcal:367,p:11,c:70,f:2.5},
+  {id:41,name:'Grissini',unit:'100g',kcal:400,p:14,c:70,f:6},
+  {id:42,name:'Hurma',unit:'adet',kcal:23,p:0.2,c:6,f:0},
+  {id:43,name:'Kuru üzüm',unit:'100g',kcal:300,p:3.1,c:79,f:0.5},
+  {id:44,name:'Kuru kayısı',unit:'adet',kcal:17,p:0.4,c:4.5,f:0},
+  {id:45,name:'Garnitürlü pilav (pişmiş)',unit:'100g',kcal:117,p:2.3,c:25,f:0.7},
+  {id:46,name:'Nutricia Fortimel Energy',unit:'100ml',kcal:150,p:5.9,c:18.4,f:5.8},
+  {id:47,name:'Somon (pişmiş)',unit:'100g',kcal:208,p:20,c:0,f:14},
+  {id:48,name:'Kefir',unit:'100ml',kcal:60,p:3.2,c:4.5,f:3.2},
+  {id:49,name:'Pekmez',unit:'100g',kcal:280,p:1.5,c:70,f:0.3},
+];
+
+const RECIPES_DEFAULT = [
+  {id:1,name:'Yulaf kasesi (klasik)',portions:1,ings:[{id:1,amt:80},{id:6,amt:300},{id:10,amt:1},{id:19,amt:1},{id:38,amt:10}]},
+  {id:2,name:'Kakaolu cream of rice + yulaf',portions:1,ings:[{id:9,amt:1},{id:1,amt:30},{id:6,amt:300},{id:36,amt:8},{id:10,amt:1},{id:38,amt:10},{id:19,amt:1}]},
+  {id:3,name:'Salted caramel yulaf (standart sabah)',portions:1,ings:[{id:1,amt:80},{id:6,amt:300},{id:10,amt:1},{id:37,amt:20},{id:36,amt:15},{id:38,amt:20},{id:35,amt:20}]},
+  {id:4,name:'Overnight oats (meyve + chia)',portions:1,ings:[{id:1,amt:80},{id:6,amt:300},{id:10,amt:1},{id:37,amt:15},{id:38,amt:10},{id:33,amt:50},{id:34,amt:50}]},
+  {id:5,name:'Tavuklu kabaklı biberli sos (1 porsiyon)',portions:8,ings:[{id:15,amt:1200},{id:24,amt:300},{id:23,amt:200},{id:25,amt:150},{id:29,amt:15},{id:5,amt:250},{id:4,amt:40},{id:6,amt:125}]},
+  {id:6,name:'Cream of rice pancake + kakaolu krema',portions:1,ings:[{id:19,amt:1},{id:14,amt:3},{id:3,amt:40},{id:9,amt:1},{id:36,amt:25},{id:6,amt:125},{id:10,amt:1},{id:38,amt:10}]},
+  {id:7,name:'Protein shake (kalori bombası)',portions:1,ings:[{id:6,amt:300},{id:10,amt:1},{id:19,amt:1},{id:37,amt:15},{id:38,amt:20}]},
+];
+
+const SPORT_PROGRAMS = {
+  A: {
+    label: 'Gün A — Salon', sub: 'Full Body',
+    exs: [
+      {name:'Squat (makine/serbest)',muscle:'Bacak / ön',sets:'4×10'},
+      {name:'Chest press (makine)',muscle:'Göğüs',sets:'4×10'},
+      {name:'Lat pulldown',muscle:'Sırt / arka',sets:'4×10'},
+      {name:'Shoulder press (makine)',muscle:'Omuz',sets:'3×12'},
+      {name:'Cable curl',muscle:'Biceps',sets:'3×12'},
+      {name:'Triceps pushdown',muscle:'Triceps',sets:'3×12'},
+      {name:'Pec fly',muscle:'Göğüs / izole',sets:'3×12'},
+      {name:'Plank',muscle:'Karın',sets:'3×45sn'},
+    ]
+  },
+  B: {
+    label: 'Gün B — Salon', sub: 'Full Body',
+    exs: [
+      {name:'Leg press',muscle:'Bacak / tüm',sets:'4×10'},
+      {name:'İncline chest press',muscle:'Göğüs / üst',sets:'4×10'},
+      {name:'Seated row (kablo)',muscle:'Sırt / orta',sets:'4×10'},
+      {name:'Lateral raise (dumbbell)',muscle:'Omuz / yan',sets:'3×15'},
+      {name:'Leg extension',muscle:'Quadriceps',sets:'3×12'},
+      {name:'Leg curl',muscle:'Hamstring',sets:'3×12'},
+      {name:'Ab crunch (makine)',muscle:'Karın',sets:'3×15'},
+    ]
+  },
+  EA: {
+    label: 'Ev Gün A', sub: 'Dumbbell Full Body',
+    exs: [
+      {name:'Dumbbell squat',muscle:'Bacak / ön',sets:'4×10'},
+      {name:'Dumbbell chest press (yerde)',muscle:'Göğüs',sets:'4×10'},
+      {name:'Dumbbell bent over row',muscle:'Sırt',sets:'4×10'},
+      {name:'Dumbbell shoulder press',muscle:'Omuz',sets:'3×12'},
+      {name:'Dumbbell curl',muscle:'Biceps',sets:'3×12'},
+      {name:'Dumbbell triceps kickback',muscle:'Triceps',sets:'3×12'},
+      {name:'Plank',muscle:'Karın',sets:'3×45sn'},
+    ]
+  },
+  EB: {
+    label: 'Ev Gün B', sub: 'Dumbbell Full Body',
+    exs: [
+      {name:'Dumbbell lunges',muscle:'Bacak / tüm',sets:'4×10'},
+      {name:'Dumbbell incline press (yatakta)',muscle:'Göğüs / üst',sets:'4×10'},
+      {name:'Dumbbell row (tek kol)',muscle:'Sırt / orta',sets:'4×10'},
+      {name:'Dumbbell lateral raise',muscle:'Omuz / yan',sets:'3×15'},
+      {name:'Dumbbell RDL',muscle:'Hamstring',sets:'3×12'},
+      {name:'Dumbbell goblet squat',muscle:'Bacak / tüm',sets:'3×12'},
+      {name:'Crunch',muscle:'Karın',sets:'3×20'},
+    ]
+  }
+};
+
+const DEFAULT_DATA = {
+  ingredients: INGS_DEFAULT,
+  recipes: RECIPES_DEFAULT,
+  meals: {},
+  workouts: [],
+  weights: [{date: today(), kg: 82.9}],
+  bodyfat: [{date: today(), pct: 15.3}],
+  targets: {kcal:3100, p:170, c:400, f:80},
+  nextIngId: 200,
+  nextRecId: 100,
+  nextMealId: 1,
+};
+
+let D = loadData();
+let curSportDay = 'A';
+let ingRowsState = [];
+let newRecIngState = [];
+
+function loadData() {
+  try {
+    const s = localStorage.getItem(SK);
+    if (s) return {...DEFAULT_DATA, ...JSON.parse(s)};
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function save() { localStorage.setItem(SK, JSON.stringify(D)); }
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+function fmtDate(d) {
+  const dt = new Date(d);
+  const days = ['Paz','Pzt','Sal','Çrş','Prş','Cum','Cmt'];
+  const months = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  return `${days[dt.getDay()]} ${dt.getDate()} ${months[dt.getMonth()]}`;
+}
+
+// ===================== MACROS =====================
+function calcIngMacro(ingId, amt) {
+  const ing = D.ingredients.find(i=>i.id===ingId);
+  if(!ing) return {kcal:0,p:0,c:0,f:0};
+  const factor = ing.unit==='adet' ? amt : amt/100;
+  return {kcal:ing.kcal*factor, p:ing.p*factor, c:ing.c*factor, f:ing.f*factor};
+}
+function calcRecipeMacro(rec) {
+  const t = {kcal:0,p:0,c:0,f:0};
+  rec.ings.forEach(({id,amt})=>{ const m=calcIngMacro(id,amt); t.kcal+=m.kcal;t.p+=m.p;t.c+=m.c;t.f+=m.f; });
+  return {kcal:t.kcal/rec.portions, p:t.p/rec.portions, c:t.c/rec.portions, f:t.f/rec.portions};
+}
+function calcMealMacro(meal) {
+  if(meal.recipeId) {
+    const r=D.recipes.find(r=>r.id===meal.recipeId);
+    if(r){ const m=calcRecipeMacro(r); return {kcal:m.kcal*meal.portions,p:m.p*meal.portions,c:m.c*meal.portions,f:m.f*meal.portions}; }
+    return {kcal:0,p:0,c:0,f:0};
+  }
+  const t={kcal:0,p:0,c:0,f:0};
+  (meal.ings||[]).forEach(({id,amt})=>{ const m=calcIngMacro(id,amt); t.kcal+=m.kcal;t.p+=m.p;t.c+=m.c;t.f+=m.f; });
+  return t;
+}
+function calcDayMacro(dateStr) {
+  const t={kcal:0,p:0,c:0,f:0};
+  (D.meals[dateStr]||[]).forEach(meal=>{ const m=calcMealMacro(meal); t.kcal+=m.kcal;t.p+=m.p;t.c+=m.c;t.f+=m.f; });
+  return t;
+}
+function r(n){ return Math.round(n*10)/10; }
+
+// ===================== NAVIGATION =====================
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='recipes') renderRecipes();
+  if(id==='ingredients') renderIngredients();
+  if(id==='sport') renderSport();
+  if(id==='history') renderHistory();
+  if(id==='profile') renderProfile();
+}
+
+// ===================== HOME =====================
+function renderHome() {
+  const td = today();
+  document.getElementById('topDate').textContent = fmtDate(td);
+  const t = calcDayMacro(td);
+  const tgt = D.targets;
+  document.getElementById('kcalNum').textContent = Math.round(t.kcal);
+  document.getElementById('kcalTarget').textContent = tgt.kcal;
+  document.getElementById('pNum').textContent = r(t.p);
+  document.getElementById('pTgt').textContent = tgt.p;
+  document.getElementById('cNum').textContent = r(t.c);
+  document.getElementById('cTgt').textContent = tgt.c;
+  document.getElementById('fNum').textContent = r(t.f);
+  document.getElementById('fTgt').textContent = tgt.f;
+  document.getElementById('pBar').style.width = Math.min(100,(t.p/tgt.p)*100)+'%';
+  document.getElementById('cBar').style.width = Math.min(100,(t.c/tgt.c)*100)+'%';
+  document.getElementById('fBar').style.width = Math.min(100,(t.f/tgt.f)*100)+'%';
+
+  const meals = D.meals[td]||[];
+  const ml = document.getElementById('mealList');
+  if(!meals.length) {
+    ml.innerHTML = '<div class="meal-empty">Henüz öğün eklenmedi</div>';
+    return;
+  }
+  ml.innerHTML = meals.map(meal=>{
+    const m = calcMealMacro(meal);
+    let items = '';
+    if(meal.recipeId) {
+      const r2=D.recipes.find(r=>r.id===meal.recipeId);
+      items = (r2?.name||'Tarif')+(meal.portions!==1?` ×${meal.portions}`:'');
+    } else {
+      items = (meal.ings||[]).map(({id,amt})=>{
+        const ing=D.ingredients.find(i=>i.id===id);
+        if(!ing) return '';
+        return `${ing.name} ${amt}${ing.unit==='adet'?'':'g'}`;
+      }).filter(Boolean).join(' · ');
+    }
+    const typeLabel = meal.type.charAt(0).toUpperCase()+meal.type.slice(1);
+    return `<div class="meal-card" onclick="viewMeal(${meal.id})">
+      <div class="meal-card-left">
+        <div class="meal-card-name">${meal.name||typeLabel}</div>
+        <div class="meal-card-items">${items}</div>
+        <div class="meal-card-macros">
+          <span style="color:var(--protein-color)">P:${r(m.p)}g</span>
+          <span style="color:var(--carb-color)">K:${r(m.c)}g</span>
+          <span style="color:var(--fat-color)">Y:${r(m.f)}g</span>
+        </div>
+      </div>
+      <div class="meal-card-kcal">${Math.round(m.kcal)}<span style="font-size:10px;color:var(--dim)"> kcal</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== ADD MEAL =====================
+function openAddMeal() {
+  ingRowsState = [];
+  document.getElementById('ingRows').innerHTML = '';
+  document.getElementById('mName').value = '';
+  addIngRow();
+  populateRecSel();
+  updatePreview();
+  document.getElementById('modalMeal').classList.add('open');
+}
+
+function switchMealTab(tab, btn) {
+  document.querySelectorAll('#modalMeal .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tabIng').style.display = tab==='ing'?'block':'none';
+  document.getElementById('tabRec').style.display = tab==='rec'?'block':'none';
+  if(tab==='rec') updateRecPreview();
+}
+
+function populateRecSel() {
+  document.getElementById('recSel').innerHTML = D.recipes.map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+}
+
+function addIngRow() {
+  const idx = ingRowsState.length;
+  ingRowsState.push({id:null,amt:0});
+  const row = document.createElement('div');
+  row.className = 'ing-row';
+  row.id = 'ir'+idx;
+  row.innerHTML = `
+    <select onchange="ingRowsState[${idx}].id=parseInt(this.value);updatePreview()">
+      <option value="">Seç...</option>
+      ${D.ingredients.map(i=>`<option value="${i.id}">${i.name} (${i.unit})</option>`).join('')}
+    </select>
+    <input type="number" step="0.1" placeholder="miktar" oninput="ingRowsState[${idx}].amt=parseFloat(this.value)||0;updatePreview()">
+    <button class="ing-del" onclick="document.getElementById('ir${idx}').remove();ingRowsState[${idx}]=null;updatePreview()">×</button>
+  `;
+  document.getElementById('ingRows').appendChild(row);
+}
+
+function updatePreview() {
+  const t={kcal:0,p:0,c:0,f:0};
+  ingRowsState.forEach(row=>{ if(row&&row.id&&row.amt){ const m=calcIngMacro(row.id,row.amt); t.kcal+=m.kcal;t.p+=m.p;t.c+=m.c;t.f+=m.f; } });
+  document.getElementById('prevKcal').textContent=Math.round(t.kcal);
+  document.getElementById('prevP').textContent=r(t.p);
+  document.getElementById('prevC').textContent=r(t.c);
+  document.getElementById('prevF').textContent=r(t.f);
+}
+
+function updateRecPreview() {
+  const recId=parseInt(document.getElementById('recSel').value);
+  const port=parseFloat(document.getElementById('recPort').value)||1;
+  const rec=D.recipes.find(r=>r.id===recId);
+  if(!rec) return;
+  const m=calcRecipeMacro(rec);
+  document.getElementById('recKcal').textContent=Math.round(m.kcal*port);
+  document.getElementById('recP').textContent=r(m.p*port);
+  document.getElementById('recC').textContent=r(m.c*port);
+  document.getElementById('recF').textContent=r(m.f*port);
+}
+
+function saveMealFromIngs() {
+  const td=today();
+  const type=document.getElementById('mType').value;
+  const name=document.getElementById('mName').value.trim();
+  const ings=ingRowsState.filter(r=>r&&r.id&&r.amt);
+  if(!ings.length){ alert('En az bir malzeme ekle'); return; }
+  if(!D.meals[td]) D.meals[td]=[];
+  D.meals[td].push({id:D.nextMealId++,type,name:name||null,ings,addedAt:new Date().toISOString()});
+  save(); closeModal('modalMeal'); renderHome();
+}
+
+function saveMealFromRec() {
+  const td=today();
+  const type=document.getElementById('mType').value;
+  const recId=parseInt(document.getElementById('recSel').value);
+  const portions=parseFloat(document.getElementById('recPort').value)||1;
+  const rec=D.recipes.find(r=>r.id===recId);
+  if(!rec) return;
+  if(!D.meals[td]) D.meals[td]=[];
+  D.meals[td].push({id:D.nextMealId++,type,name:rec.name,recipeId:recId,portions,addedAt:new Date().toISOString()});
+  save(); closeModal('modalMeal'); renderHome();
+}
+
+function viewMeal(mealId) {
+  const td=today();
+  const meal=(D.meals[td]||[]).find(m=>m.id===mealId);
+  if(!meal) return;
+  const m=calcMealMacro(meal);
+  let body=`<div class="preview" style="margin:0 0 14px">
+    <span>${Math.round(m.kcal)}</span> kcal
+    <span style="color:var(--protein-color)">${r(m.p)}g P</span>
+    <span style="color:var(--carb-color)">${r(m.c)}g K</span>
+    <span style="color:var(--fat-color)">${r(m.f)}g Y</span>
+  </div>`;
+  if(meal.recipeId) {
+    const rec=D.recipes.find(r=>r.id===meal.recipeId);
+    body+=`<div style="color:var(--dim);font-size:13px;margin-bottom:10px">Tarif: ${rec?.name||'?'} ×${meal.portions}</div>`;
+  } else {
+    body+=(meal.ings||[]).map(({id,amt})=>{
+      const ing=D.ingredients.find(i=>i.id===id);
+      if(!ing) return '';
+      return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${ing.name}</span><span style="font-family:var(--mono);color:var(--dim)">${amt}${ing.unit==='adet'?' adet':'g'}</span></div>`;
+    }).join('');
+  }
+  body+=`<button class="btn-add btn-danger" style="margin-top:14px;width:100%" onclick="deleteMeal(${mealId})">Öğünü Sil</button>`;
+  document.getElementById('detailTitle').textContent=meal.name||meal.type;
+  document.getElementById('detailBody').innerHTML=body;
+  document.getElementById('modalDetail').classList.add('open');
+}
+
+function deleteMeal(id) {
+  if(!confirm('Sil?')) return;
+  const td=today();
+  D.meals[td]=(D.meals[td]||[]).filter(m=>m.id!==id);
+  save(); closeModal('modalDetail'); renderHome();
+}
+
+// ===================== RECIPES =====================
+function renderRecipes() {
+  const q=(document.getElementById('recipeSearch')?.value||'').toLowerCase();
+  const filtered=D.recipes.filter(r=>r.name.toLowerCase().includes(q));
+  const el=document.getElementById('recipeList');
+  if(!filtered.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Tarif bulunamadı</div>'; return; }
+  el.innerHTML=filtered.map(rec=>{
+    const m=calcRecipeMacro(rec);
+    return `<div class="recipe-card" onclick="viewRecipe(${rec.id})">
+      <div class="recipe-name">${rec.name}</div>
+      <div class="recipe-macros">
+        <span>${Math.round(m.kcal)} kcal</span>
+        <span style="color:var(--protein-color)">${r(m.p)}g P</span>
+        <span style="color:var(--carb-color)">${r(m.c)}g K</span>
+        <span style="color:var(--fat-color)">${r(m.f)}g Y</span>
+        <span class="chip">${rec.portions} porsiyon</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function viewRecipe(id) {
+  const rec=D.recipes.find(r=>r.id===id);
+  if(!rec) return;
+  const m=calcRecipeMacro(rec);
+  let body=`<div style="font-size:11px;color:var(--dim);margin-bottom:8px">${rec.portions} porsiyon — porsiyon başına</div>
+  <div class="preview" style="margin:0 0 14px">
+    <span>${Math.round(m.kcal)}</span> kcal
+    <span style="color:var(--protein-color)">${r(m.p)}g P</span>
+    <span style="color:var(--carb-color)">${r(m.c)}g K</span>
+    <span style="color:var(--fat-color)">${r(m.f)}g Y</span>
+  </div>`;
+  body+=rec.ings.map(({id,amt})=>{
+    const ing=D.ingredients.find(i=>i.id===id);
+    if(!ing) return '';
+    return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${ing.name}</span><span style="font-family:var(--mono);color:var(--dim)">${amt}${ing.unit==='adet'?' adet':'g'}</span></div>`;
+  }).join('');
+  if(rec.id>=100) body+=`<button class="btn-add btn-danger" style="margin-top:14px;width:100%" onclick="deleteRecipe(${id})">Tarifi Sil</button>`;
+  document.getElementById('detailTitle').textContent=rec.name;
+  document.getElementById('detailBody').innerHTML=body;
+  document.getElementById('modalDetail').classList.add('open');
+}
+
+function deleteRecipe(id) {
+  if(!confirm('Sil?')) return;
+  D.recipes=D.recipes.filter(r=>r.id!==id);
+  save(); closeModal('modalDetail'); renderRecipes();
+}
+
+function openNewRecipe() {
+  newRecIngState=[];
+  document.getElementById('newRecName').value='';
+  document.getElementById('newRecPort').value=1;
+  document.getElementById('newRecIngRows').innerHTML='';
+  addNewRecIng();
+  document.getElementById('modalRec').classList.add('open');
+}
+
+function addNewRecIng() {
+  const idx=newRecIngState.length;
+  newRecIngState.push({id:null,amt:0});
+  const row=document.createElement('div');
+  row.className='ing-row';
+  row.id='nri'+idx;
+  row.innerHTML=`
+    <select onchange="newRecIngState[${idx}].id=parseInt(this.value)">
+      <option value="">Seç...</option>
+      ${D.ingredients.map(i=>`<option value="${i.id}">${i.name}</option>`).join('')}
+    </select>
+    <input type="number" step="0.1" placeholder="miktar" oninput="newRecIngState[${idx}].amt=parseFloat(this.value)||0">
+    <button class="ing-del" onclick="document.getElementById('nri${idx}').remove();newRecIngState[${idx}]=null">×</button>
+  `;
+  document.getElementById('newRecIngRows').appendChild(row);
+}
+
+function saveNewRecipe() {
+  const name=document.getElementById('newRecName').value.trim();
+  const portions=parseInt(document.getElementById('newRecPort').value)||1;
+  const ings=newRecIngState.filter(r=>r&&r.id&&r.amt).map(r=>({id:r.id,amt:r.amt}));
+  if(!name||!ings.length){ alert('Ad ve en az bir malzeme gerekli'); return; }
+  D.recipes.push({id:D.nextRecId++,name,portions,ings});
+  save(); closeModal('modalRec'); renderRecipes();
+}
+
+// ===================== INGREDIENTS =====================
+function renderIngredients() {
+  const q=(document.getElementById('ingSearch')?.value||'').toLowerCase();
+  const filtered=D.ingredients.filter(i=>i.name.toLowerCase().includes(q));
+  const el=document.getElementById('ingredientList');
+  if(!filtered.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🥗</div>Malzeme bulunamadı</div>'; return; }
+  el.innerHTML=filtered.map(ing=>`
+    <div class="ing-card" onclick="viewIng(${ing.id})">
+      <div>
+        <div class="ing-card-name">${ing.name}</div>
+        <div class="ing-card-meta">${ing.unit} · ${ing.kcal}kcal · P:${ing.p} K:${ing.c} Y:${ing.f}</div>
+      </div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;color:var(--faint)"><path d="M9 18l6-6-6-6"/></svg>
+    </div>
+  `).join('');
+}
+
+function viewIng(id) {
+  const ing=D.ingredients.find(i=>i.id===id);
+  if(!ing) return;
+  let body=`<div style="font-size:11px;color:var(--dim);margin-bottom:8px">${ing.unit} başına</div>
+  <div class="preview" style="margin:0 0 14px">
+    <span>${ing.kcal}</span> kcal
+    <span style="color:var(--protein-color)">${ing.p}g P</span>
+    <span style="color:var(--carb-color)">${ing.c}g K</span>
+    <span style="color:var(--fat-color)">${ing.f}g Y</span>
+  </div>`;
+  if(ing.id>=200) body+=`<button class="btn-add btn-danger" style="width:100%" onclick="deleteIng(${id})">Sil</button>`;
+  document.getElementById('detailTitle').textContent=ing.name;
+  document.getElementById('detailBody').innerHTML=body;
+  document.getElementById('modalDetail').classList.add('open');
+}
+
+function deleteIng(id) {
+  if(!confirm('Sil?')) return;
+  D.ingredients=D.ingredients.filter(i=>i.id!==id);
+  save(); closeModal('modalDetail'); renderIngredients();
+}
+
+function openNewIng() {
+  ['niName','niKcal','niP','niC','niF'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('modalIng').classList.add('open');
+}
+
+function saveNewIng() {
+  const name=document.getElementById('niName').value.trim();
+  const unit=document.getElementById('niUnit').value;
+  const kcal=parseFloat(document.getElementById('niKcal').value)||0;
+  const p=parseFloat(document.getElementById('niP').value)||0;
+  const c=parseFloat(document.getElementById('niC').value)||0;
+  const f=parseFloat(document.getElementById('niF').value)||0;
+  if(!name){ alert('İsim gerekli'); return; }
+  D.ingredients.push({id:D.nextIngId++,name,unit,kcal,p,c,f});
+  save(); closeModal('modalIng'); renderIngredients();
+}
+
+// ===================== SPORT =====================
+function renderSport() {
+  selectDay(curSportDay, document.getElementById('sportBtn'+curSportDay));
+  renderWorkoutHist();
+}
+
+function selectDay(day, btn) {
+  curSportDay=day;
+  document.querySelectorAll('.sport-day-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const prog=SPORT_PROGRAMS[day];
+  const lastW=[...D.workouts].reverse().find(w=>w.day===day);
+  const lastKg=lastW?.exs||[];
+  const el=document.getElementById('exList');
+  el.innerHTML=prog.exs.map((ex,i)=>{
+    const last=lastKg.find(e=>e.name===ex.name);
+    return `<div class="ex-row-s">
+      <div>
+        <div class="ex-row-s-name">${ex.name}</div>
+        <div class="ex-row-s-muscle">${ex.muscle}${last&&last.kg?` · son: ${last.kg}kg`:''}</div>
+      </div>
+      <div class="ex-row-s-sets">${ex.sets}</div>
+      <input class="ex-kg-in" type="number" step="0.5" placeholder="${last?.kg||'kg'}" id="exkg${i}">
+      <button class="ex-check" id="exch${i}" onclick="this.classList.toggle('done');updateProg()">✓</button>
+    </div>`;
+  }).join('');
+  updateProg();
+}
+
+function updateProg() {
+  const total=SPORT_PROGRAMS[curSportDay].exs.length;
+  const done=SPORT_PROGRAMS[curSportDay].exs.filter((_,i)=>document.getElementById('exch'+i)?.classList.contains('done')).length;
+  document.getElementById('progFill').style.width=(done/total*100)+'%';
+  document.getElementById('progText').textContent=`${done} / ${total} egzersiz`;
+}
+
+function saveWorkout() {
+  const prog=SPORT_PROGRAMS[curSportDay];
+  const exs=prog.exs.map((ex,i)=>({
+    name:ex.name,
+    kg:parseFloat(document.getElementById('exkg'+i).value)||null,
+    done:document.getElementById('exch'+i).classList.contains('done')
+  }));
+  const done=exs.filter(e=>e.done).length;
+  if(done===0&&!confirm('Hiç egzersiz işaretlenmedi, yine de kaydet?')) return;
+  D.workouts.push({date:today(),day:curSportDay,exs,done,total:prog.exs.length});
+  save();
+  alert(`${done}/${prog.exs.length} egzersiz kaydedildi 💪`);
+  renderWorkoutHist();
+}
+
+function renderWorkoutHist() {
+  const el=document.getElementById('workoutHist');
+  if(!D.workouts.length){ el.innerHTML='<div class="empty" style="padding:20px"><div style="font-size:13px">Henüz antrenman yok</div></div>'; return; }
+  el.innerHTML=[...D.workouts].reverse().slice(0,8).map((w,i)=>{
+    const ri=D.workouts.length-1-i;
+    return `<div class="wh-row" onclick="viewWorkout(${ri})">
+      <div>
+        <div style="font-family:var(--mono);font-size:12px;font-weight:600">${fmtDate(w.date)} · ${SPORT_PROGRAMS[w.day]?.label||w.day}</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--dim)">${w.done}/${w.total} egzersiz</div>
+      </div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;color:var(--faint)"><path d="M9 18l6-6-6-6"/></svg>
+    </div>`;
+  }).join('');
+}
+
+function viewWorkout(idx) {
+  const w=D.workouts[idx];
+  if(!w) return;
+  document.getElementById('detailTitle').textContent=`${fmtDate(w.date)} · ${w.day}`;
+  document.getElementById('detailBody').innerHTML=w.exs.map(ex=>`
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <span style="${ex.done?'':'opacity:0.4;text-decoration:line-through'}">${ex.name}</span>
+      <span style="font-family:var(--mono);color:var(--dim)">${ex.kg?ex.kg+'kg':'–'} <span style="color:${ex.done?'var(--lime)':'var(--red)'}">${ex.done?'✓':'✗'}</span></span>
+    </div>
+  `).join('')+`<button class="btn-add btn-danger" style="margin-top:14px;width:100%" onclick="deleteWorkout(${idx})">Sil</button>`;
+  document.getElementById('modalDetail').classList.add('open');
+}
+
+function deleteWorkout(idx) {
+  if(!confirm('Sil?')) return;
+  D.workouts.splice(idx,1);
+  save(); closeModal('modalDetail'); renderWorkoutHist();
+}
+
+// ===================== HISTORY =====================
+function renderHistory() {
+  const dates=Object.keys(D.meals).filter(d=>(D.meals[d]||[]).length>0).sort().reverse();
+  const el=document.getElementById('histList');
+  if(!dates.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🕐</div>Geçmiş yok</div>'; return; }
+  el.innerHTML=dates.map(d=>{
+    const t=calcDayMacro(d);
+    return `<div class="hist-row" onclick="viewHistDay('${d}')">
+      <div>
+        <div class="hist-date">${fmtDate(d)}</div>
+        <div class="hist-macros">${Math.round(t.kcal)} kcal · P:${r(t.p)}g · K:${r(t.c)}g · Y:${r(t.f)}g</div>
+      </div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;color:var(--faint)"><path d="M9 18l6-6-6-6"/></svg>
+    </div>`;
+  }).join('');
+}
+
+function viewHistDay(d) {
+  const meals=D.meals[d]||[];
+  const t=calcDayMacro(d);
+  let body=`<div class="preview" style="margin:0 0 14px">
+    <span>${Math.round(t.kcal)}</span> kcal
+    <span style="color:var(--protein-color)">${r(t.p)}g P</span>
+    <span style="color:var(--carb-color)">${r(t.c)}g K</span>
+    <span style="color:var(--fat-color)">${r(t.f)}g Y</span>
+  </div>`;
+  body+=meals.map(meal=>{
+    const m=calcMealMacro(meal);
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <strong style="font-size:13px">${meal.name||meal.type}</strong>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--lime)">${Math.round(m.kcal)} kcal</span>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--dim)">P:${r(m.p)} K:${r(m.c)} Y:${r(m.f)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('detailTitle').textContent=fmtDate(d);
+  document.getElementById('detailBody').innerHTML=body;
+  document.getElementById('modalDetail').classList.add('open');
+}
+
+// ===================== PROFILE =====================
+function renderProfile() {
+  document.getElementById('tKcal').value=D.targets.kcal;
+  document.getElementById('tP').value=D.targets.p;
+  document.getElementById('tC').value=D.targets.c;
+  document.getElementById('tF').value=D.targets.f;
+
+  const wtEl=document.getElementById('wtList');
+  if(!D.weights.length){ wtEl.innerHTML='<div style="color:var(--faint);font-size:13px;padding:8px 0">Kayıt yok</div>'; }
+  else {
+    wtEl.innerHTML=[...D.weights].sort((a,b)=>b.date.localeCompare(a.date)).map((w,i)=>{
+      const ri=D.weights.indexOf(w);
+      return `<div class="wt-row">
+        <div><div class="wt-val">${w.kg} kg</div><div class="wt-date">${fmtDate(w.date)}</div></div>
+        <button class="wt-del" onclick="D.weights.splice(${ri},1);save();renderProfile()">×</button>
+      </div>`;
+    }).join('');
+  }
+
+  const bfEl=document.getElementById('bfList');
+  if(!D.bodyfat||!D.bodyfat.length){ bfEl.innerHTML='<div style="color:var(--faint);font-size:13px;padding:8px 0">Kayıt yok</div>'; }
+  else {
+    bfEl.innerHTML=[...(D.bodyfat||[])].sort((a,b)=>b.date.localeCompare(a.date)).map((w,i)=>{
+      const ri=D.bodyfat.indexOf(w);
+      return `<div class="wt-row">
+        <div><div class="wt-val">%${w.pct}</div><div class="wt-date">${fmtDate(w.date)}</div></div>
+        <button class="wt-del" onclick="D.bodyfat.splice(${ri},1);save();renderProfile()">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+function addWeight() {
+  const kg=parseFloat(document.getElementById('wtInput').value);
+  if(!kg){ alert('Geçerli kilo gir'); return; }
+  D.weights.push({date:today(),kg});
+  document.getElementById('wtInput').value='';
+  save(); renderProfile();
+}
+
+function addBodyfat() {
+  const pct=parseFloat(document.getElementById('bfInput').value);
+  if(!pct){ alert('Geçerli yağ oranı gir'); return; }
+  if(!D.bodyfat) D.bodyfat=[];
+  D.bodyfat.push({date:today(),pct});
+  document.getElementById('bfInput').value='';
+  save(); renderProfile();
+}
+
+function saveTargets() {
+  D.targets={
+    kcal:parseInt(document.getElementById('tKcal').value)||3100,
+    p:parseInt(document.getElementById('tP').value)||170,
+    c:parseInt(document.getElementById('tC').value)||400,
+    f:parseInt(document.getElementById('tF').value)||80,
+  };
+  save(); alert('Kaydedildi'); renderHome();
+}
+
+// ===================== UTILS =====================
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function exportData() {
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`macro-${today()}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(e) {
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try {
+      const imp=JSON.parse(ev.target.result);
+      if(!confirm('Mevcut veriler değiştirilecek?')) return;
+      D={...DEFAULT_DATA,...imp};
+      save(); renderHome(); alert('Yüklendi');
+    } catch{ alert('Hatalı dosya'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  if(!confirm('TÜM verileri silmek istediğinden emin misin?')) return;
+  if(!confirm('Son onay — geri alınamaz!')) return;
+  localStorage.removeItem(SK);
+  D=JSON.parse(JSON.stringify(DEFAULT_DATA));
+  save(); renderHome(); alert('Sıfırlandı');
+}
+
+// ===================== INIT =====================
+renderHome();
+
+document.querySelectorAll('.modal-bg').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
